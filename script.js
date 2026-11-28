@@ -200,6 +200,40 @@ function openProject(projectId) {
   document.body.style.overflow = 'hidden';
 }
 
+function createCornerRibbonBadge(award) {
+  const badge = document.createElement('div');
+  badge.className = 'corner-ribbon-badge';
+  if (award.event) {
+    badge.title = award.text ? `${award.event} — ${award.text}` : award.event;
+  }
+
+  const circle = document.createElement('span');
+  circle.className = `corner-badge-circle${award.coverLogo ? ' corner-badge-circle--cover' : ''}`;
+
+  const img = document.createElement('img');
+  img.src = award.logo;
+  img.alt = `${award.event || 'Event'} logo`;
+  circle.appendChild(img);
+
+  badge.appendChild(circle);
+  badge.insertAdjacentHTML(
+    'beforeend',
+    `<svg class="corner-badge-ribbons" viewBox="0 0 44 40" aria-hidden="true">
+      <polygon points="6,0 19,0 14,38 8,30 1,35" fill="#DC2626" stroke="#0A0A0A" stroke-width="1.8" stroke-linejoin="round"/>
+      <polygon points="38,0 25,0 30,38 36,30 43,35" fill="#DC2626" stroke="#0A0A0A" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>`
+  );
+
+  return badge;
+}
+
+function createAwardTextPill(text) {
+  const pill = document.createElement('span');
+  pill.className = 'award-text-pill';
+  pill.textContent = text;
+  return pill;
+}
+
 // Function to populate the Microsoft Store-style project content
 function populateProjectContent(projectData) {
   // Update header title
@@ -216,6 +250,22 @@ function populateProjectContent(projectData) {
     heroImageContainer?.classList.add('contain-fit');
   } else {
     heroImageContainer?.classList.remove('contain-fit');
+  }
+
+  // Update prize badge in overlay
+  const heroPrizeBadge = document.getElementById('hero-prize-badge');
+  if (heroPrizeBadge) {
+    heroPrizeBadge.innerHTML = '';
+    if (projectData.award) {
+      heroPrizeBadge.appendChild(createCornerRibbonBadge(projectData.award));
+      const fullLabel = projectData.award.fullText ?? projectData.award.text;
+      if (fullLabel) {
+        heroPrizeBadge.appendChild(createAwardTextPill(fullLabel));
+      }
+      heroPrizeBadge.style.display = 'flex';
+    } else {
+      heroPrizeBadge.style.display = 'none';
+    }
   }
 
   // Update action buttons
@@ -294,8 +344,53 @@ function closeProject() {
 // Function to get project data based on project ID
 function getProjectData(projectId) {
   const projects = {
+    unmapped: {
+      title: "UnMapped",
+      award: {
+        text: "SpaceXAI Challenge Winner",
+        fullText: "SpaceXAI Challenge Winner · HopHacks Fall 2026",
+        logo: "content/images/badges/hophacks.png",
+        event: "HopHacks",
+        coverLogo: true
+      },
+      heroImage: "content/images/project 16/cover.jpg",
+      description: "UnMapped patches Google Maps with real campus data: accessibility-aware routes for disabled students and hidden shortcuts for everyone else — verified firsthand by a Unitree Go2 robot dog. Built for HopHacks Fall 2026, where it won the SpaceXAI Challenge, it pairs a custom Dijkstra routing engine weighted by physical terrain observations with ROS2 LiDAR/IMU analysis and Vision-Language Models (VLM) to surface stairs, narrow corridors, construction zones, and nighttime safety conditions.",
+      features: [
+        "Winner of the SpaceXAI Challenge at HopHacks Fall 2026",
+        "Tailored campus routing by mobility mode (Walk, Wheelchair, Scooter, Bicycle) and Day/Night safety conditions",
+        "Physical route verification using a Unitree Go2 robot dog capturing LiDAR, IMU, and camera feeds via ROS2",
+        "Vision-Language Model (VLM) pipeline extracting semantic barriers (stairs, construction fencing, parked vehicles, puddles) with severity scoring",
+        "Custom Dijkstra-based routing algorithm weighted by verified robot observations and campus accessibility layers on Mapbox",
+        "Community route suggestion tool allowing students to trace and submit shortcuts or accessibility notes directly on the 3D map",
+        "Admin operations dashboard for publishing robot-verified walkways and reviewing community hazard reports"
+      ],
+      screenshots: [
+        "content/images/project 16/1.png",
+        "content/images/project 16/2.png",
+        "content/images/project 16/3.png",
+        "content/images/project 16/4.png",
+        "content/images/project 16/5.png",
+        "content/images/project 16/6.png",
+        "content/images/project 16/7.png"
+      ],
+      technologies: {
+        "Robotics & AI": ["Unitree Go2", "ROS2", "LiDAR & SLAM", "Google Gemini (VLM)", "Computer Vision", "GNN"],
+        "Frontend & Mapping": ["React / React Native", "TypeScript", "Mapbox 3D", "Vercel"],
+        "Backend & Routing": ["Python", "FastAPI", "Node.js", "Custom Dijkstra Routing", "SQLite", "Docker"],
+        "Key Highlights": ["SpaceXAI Challenge Winner (HopHacks)", "Robot-Verified Accessibility", "Live Campus Navigation"]
+      },
+      demoUrl: "https://devpost.com/software/unmapped-mwcu4f",
+      demoText: "View on Devpost",
+      sourceUrl: "https://github.com/ryangeo17/Unmapped"
+    },
     kodacare: {
       title: "KodaCare",
+      award: {
+        text: "2nd Place · Healthcare Track",
+        fullText: "2nd Place - Healthcare Track · PatriotHacks 2026",
+        logo: "content/images/badges/patriothacks.png",
+        event: "PatriotHacks"
+      },
       heroImage: "content/images/project 12/logo.png",
       description: "A multimodal health companion built with Expo Go for robust cross-platform support on iOS and Android. KodaCare is designed to automate chronic illness tracking, securing 2nd Place in the Healthcare Track at PatriotHacks 2026. Rather than relying on standard backend pipelines, it heavily integrates Gemini 2.0 Pro's native multimodal analysis to convert unstructured audio and symptom imagery into structured clinical insights, while seamlessly managing longitudinal records.",
       features: [
@@ -328,6 +423,12 @@ function getProjectData(projectId) {
     },
     "video-clipper": {
       title: "Agentic Video Clipper",
+      award: {
+        text: "",
+        fullText: "",
+        logo: "content/images/badges/presidio.svg",
+        event: "Presidio"
+      },
       heroImage: "content/images/project 13/logo.png",
       description: "An AI-powered local application that completely revolutionizes how content creators extract highlights from long-form videos. Built using Streamlit and dual intelligent agents (Ingestion and Planning), it automatically downloads YouTube videos, transcribes the audio, and uses a local LLM to find and extract the perfect clips based on simple text prompts. The final production solution was fully implemented and scaled on AWS using AWS Bedrock and Agent Core to ensure robust enterprise governance and security.",
       features: [
@@ -354,6 +455,12 @@ function getProjectData(projectId) {
     },
     "sports-analytics": {
       title: "Multimodal Sports Analytics Agent",
+      award: {
+        text: "Presidio Future Built Award",
+        fullText: "Presidio Future Built Award",
+        logo: "content/images/badges/presidio.svg",
+        event: "Presidio"
+      },
       heroImage: "content/images/project 14/logo.png",
       description: "A highly intelligent multimodal sports analytics agent that aggregates player health metrics, environmental conditions, travel logs, and training data. It generates predictive injury risk profiles to optimize team readiness for high-intensity match schedules such as the World Cup.",
       features: [
@@ -384,6 +491,13 @@ function getProjectData(projectId) {
 
     "traffic-controller": {
       title: "TrafficSim Pro - Autonomous Traffic Light Optimization with Deep Reinforcement Learning",
+      award: {
+        text: "",
+        fullText: "",
+        logo: "content/images/badges/ndia.svg",
+        event: "NDIA",
+        wideLogo: true
+      },
       heroImage: "content/images/project 15/logo.png",
       description: "Discrete grid-based multi-agent traffic simulation and deep RL signal controller reducing urban intersection wait times by 42%.",
       features: [
@@ -836,11 +950,21 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   // ===== PROJECT CARD INTERACTIONS =====
-  // Add click event listeners to all project cards
+  // Render separate corner badge + translucent award pill and add click listeners
   const projectCards = document.querySelectorAll('.project-card');
   projectCards.forEach(card => {
+    const projectId = card.getAttribute('data-project'); // Get project ID from data attribute
+    const projectData = projectId ? getProjectData(projectId) : null;
+    if (projectData?.award) {
+      card.appendChild(createCornerRibbonBadge(projectData.award));
+      if (projectData.award.text) {
+        const thumbEl = card.querySelector('.project-thumbnail');
+        if (thumbEl) {
+          thumbEl.appendChild(createAwardTextPill(projectData.award.text));
+        }
+      }
+    }
     card.addEventListener('click', () => {
-      const projectId = card.getAttribute('data-project'); // Get project ID from data attribute
       if (projectId) {
         openProject(projectId); // Open the project overlay
       }

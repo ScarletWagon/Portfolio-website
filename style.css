@@ -415,10 +415,11 @@ p {
 
 /* Individual project card with YouTube-style thumbnail */
 .project-card {
-  background: rgba(110, 193, 228, 0.06); /* Semi-transparent red background */
+  position: relative;
+  background: rgba(110, 193, 228, 0.06); /* Semi-transparent background */
   border: 1.5px solid #6EC1E4;
   border-radius: 18px;
-  overflow: hidden; /* Hides overflow for thumbnail scaling effect */
+  overflow: visible; /* Allows corner ribbon badge to sit on top-right corner */
   backdrop-filter: blur(10px); /* Glass-morphism effect */
   transition: box-shadow 0.3s, transform 0.3s; /* Smooth hover transitions */
   cursor: pointer; /* Indicates clickable element */
@@ -443,11 +444,12 @@ p {
   position: relative;
   width: 100%;
   height: 200px;
+  border-radius: 16px 16px 0 0;
   overflow: hidden; /* Hides image overflow during scaling */
 }
 
 /* Thumbnail image styling */
-.project-thumbnail img {
+.project-thumbnail > img {
   width: 100%;
   height: 100%;
   object-fit: cover; /* Maintains aspect ratio while filling container */
@@ -459,13 +461,13 @@ p {
   background: #ffffff;
 }
 
-.project-card[data-project="sports-analytics"] .project-thumbnail img {
+.project-card[data-project="sports-analytics"] .project-thumbnail > img {
   object-fit: contain;
   padding: 10px;
 }
 
 /* Image scale effect on card hover */
-.project-card:hover .project-thumbnail img {
+.project-card:hover .project-thumbnail > img {
   transform: scale(1.05); /* Slightly enlarge image on hover */
 }
 
@@ -509,6 +511,108 @@ p {
   margin-right: 0.5rem;
   font-size: 0.95rem;
   font-weight: 500;
+}
+
+/* ===== PRIZE / AWARD BADGES (Lexington-inspired separated pill + corner badge) ===== */
+.award-text-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  background: rgba(15, 16, 20, 0.34);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  color: #F4F4F5;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+  font-size: 0.74rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: calc(100% - 64px);
+}
+
+.project-thumbnail .award-text-pill {
+  position: absolute;
+  top: 12px;
+  right: 48px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.corner-ribbon-badge {
+  position: relative;
+  width: 46px;
+  height: 72px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.project-card > .corner-ribbon-badge {
+  position: absolute;
+  top: -10px;
+  right: -8px;
+  z-index: 5;
+}
+
+.corner-badge-circle {
+  position: relative;
+  z-index: 2;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #6EC1E4;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(15, 16, 20, 0.6);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.corner-badge-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 5px;
+  display: block;
+}
+
+.corner-badge-circle--cover img {
+  object-fit: cover;
+  padding: 0;
+}
+
+.corner-badge-ribbons {
+  position: absolute;
+  top: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 42px;
+  height: 38px;
+  z-index: 1;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
+}
+
+.hero-prize-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.2rem;
+}
+
+.hero-prize-badge .award-text-pill {
+  max-width: none;
+  font-size: 0.85rem;
+  padding: 6px 14px;
+  background: rgba(24, 24, 28, 0.45);
 }
 
 /* ===== RESPONSIVE DESIGN ===== */

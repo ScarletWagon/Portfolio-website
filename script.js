@@ -381,7 +381,8 @@ function getProjectData(projectId) {
       },
       demoUrl: "https://devpost.com/software/unmapped-mwcu4f",
       demoText: "View on Devpost",
-      sourceUrl: "https://github.com/ryangeo17/Unmapped"
+      sourceUrl: "https://frontend-azure-tau-iei7tznkl2.vercel.app/",
+      sourceText: "Try It Out"
     },
     kodacare: {
       title: "KodaCare",

@@ -83,10 +83,10 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-project-title"
-          className="modal-scroll-lock relative flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#E4E4E7] bg-white"
+          className="modal-scroll-lock relative flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#DBD7CA] bg-[#FAF8F2]"
         >
           {/* Sticky Header */}
-          <div className="flex items-center justify-between gap-4 border-b border-[#E4E4E7] bg-white px-5 py-3.5 sm:px-6">
+          <div className="flex items-center justify-between gap-4 border-b border-[#DBD7CA] bg-[#FAF8F2] px-5 py-3.5 sm:px-6">
             <div className="flex flex-wrap items-center gap-2 font-mono-meta text-[11px] font-medium text-[#475569]">
               <span>{project.index}</span>
               <span aria-hidden="true">/</span>
@@ -187,7 +187,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
             </div>
 
             {/* 3-Bullet Engineering Breakdown */}
-            <div className="mt-7 rounded-xl border border-[#E4E4E7] bg-[#F4F4F5]/60 p-5">
+            <div className="mt-7 rounded-xl border border-[#DBD7CA] bg-[#EFECE2]/70 p-5">
               <h3 className="font-mono-meta text-[11px] font-semibold text-[#475569]">
                 SYSTEM BRIEF
               </h3>
@@ -235,7 +235,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                         src={src}
                         alt={`${project.title} screenshot ${idx + 1}`}
                         loading="lazy"
-                        className="aspect-[16/10] w-full bg-[#F4F4F5] object-contain p-1"
+                        className="aspect-[16/10] w-full bg-[#EFECE2] object-contain p-1"
                       />
                       <span
                         aria-hidden="true"
@@ -250,7 +250,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
             )}
 
             {/* Tech Stack Groups */}
-            <div className="mt-7 border-t border-[#E4E4E7] pt-5">
+            <div className="mt-7 border-t border-[#DBD7CA] pt-5">
               <h3 className="font-mono-meta text-[11px] font-semibold text-[#475569]">
                 TECHNOLOGY STACK
               </h3>
@@ -262,7 +262,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                       {items.map((item) => (
                         <span
                           key={item}
-                          className="rounded-full border border-[#E4E4E7] bg-[#F4F4F5] px-2.5 py-0.5 font-mono-num text-[11px] text-[#0F172A]"
+                          className="rounded-full border border-[#E2DFD3] bg-[#EFECE2] px-2.5 py-0.5 font-mono-num text-[11px] text-[#0F172A]"
                         >
                           {item}
                         </span>

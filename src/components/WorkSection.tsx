@@ -22,10 +22,10 @@ export function WorkSection({ onSelectProject }: WorkSectionProps) {
     <section
       id="work"
       aria-labelledby="work-heading"
-      className="section-anchor mx-auto max-w-6xl border-t border-[#E4E4E7] px-4 py-14 sm:px-6 lg:px-8"
+      className="section-anchor mx-auto max-w-6xl border-t border-[#DBD7CA] px-4 py-14 sm:px-6 lg:px-8"
     >
       {/* Section Header */}
-      <div className="mb-8 flex items-end justify-between gap-4">
+      <div data-penguin-avoid="work-heading" className="mb-8 flex items-end justify-between gap-4">
         <div>
           <p className="font-mono-meta text-[11px] font-medium text-[#475569]">
             01 / SELECTED WORK
@@ -52,6 +52,7 @@ export function WorkSection({ onSelectProject }: WorkSectionProps) {
             <article key={project.id} className="flex h-full flex-col">
               <button
                 type="button"
+                data-penguin-target="card"
                 onClick={() => onSelectProject(project)}
                 aria-label={`Inspect ${project.title} case study`}
                 className="outkast-card group flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-2xl text-left"
@@ -89,7 +90,7 @@ export function WorkSection({ onSelectProject }: WorkSectionProps) {
                 </div>
 
                 {/* Editorial Card Footer */}
-                <div className="flex flex-1 flex-col justify-between gap-4 border-t border-[#E4E4E7] bg-white p-5">
+                <div className="flex flex-1 flex-col justify-between gap-4 border-t border-[#DBD7CA] bg-[#FAF8F2] p-5">
                   <div>
                     <p className="font-mono-meta text-[11px] font-medium text-[#475569]">
                       {project.category}
@@ -107,14 +108,14 @@ export function WorkSection({ onSelectProject }: WorkSectionProps) {
                       {project.tags.slice(0, 4).map((tag) => (
                         <span
                           key={tag}
-                          className="rounded-full bg-[#F4F4F5] px-2.5 py-1 font-mono-num text-[11px] font-medium text-[#0F172A]"
+                          className="rounded-full border border-[#E2DFD3] bg-[#EFECE2] px-2.5 py-1 font-mono-num text-[11px] font-medium text-[#0F172A]"
                         >
                           {tag}
                         </span>
                       ))}
                     </div>
 
-                    <div className="flex items-center justify-between border-t border-[#E4E4E7] pt-3 text-xs font-semibold text-[#0F172A]">
+                    <div className="flex items-center justify-between border-t border-[#DBD7CA] pt-3 text-xs font-semibold text-[#0F172A]">
                       <span>Case study &amp; screenshots</span>
                       <ArrowUpRight
                         className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
@@ -137,7 +138,7 @@ export function WorkSection({ onSelectProject }: WorkSectionProps) {
             aria-expanded={showAll}
             aria-controls="projects-grid"
             onClick={() => setShowAll((prev) => !prev)}
-            className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-[#E4E4E7] bg-white px-5 py-2 text-sm font-semibold text-[#0F172A] transition-colors hover:border-[#0F172A] hover:bg-[#F4F4F5]"
+            className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-[#DBD7CA] bg-[#FAF8F2] px-5 py-2 text-sm font-semibold text-[#0F172A] transition-colors hover:border-[#0F172A] hover:bg-[#EFECE2]"
           >
             <span>
               {showAll ? 'Show fewer projects' : `View more (${extraProjectsCount} more)`}

@@ -120,11 +120,11 @@ export const BLOCK_THEME_STYLES: Record<
 > = {
   cobalt: {
     bg: '#2563EB',
-    fg: '#FFFFFF',
-    pillBg: '#FFFFFF',
+    fg: '#FAF8F2',
+    pillBg: '#FAF8F2',
     pillText: '#0F172A',
-    stroke: '#FFFFFF',
-    accentFill: 'rgba(255, 255, 255, 0.16)',
+    stroke: '#FAF8F2',
+    accentFill: 'rgba(250, 248, 242, 0.16)',
   },
   coral: {
     bg: '#FF4D2D',
@@ -160,11 +160,11 @@ export const BLOCK_THEME_STYLES: Record<
   },
   ink: {
     bg: '#0F172A',
-    fg: '#FFFFFF',
-    pillBg: '#FFFFFF',
+    fg: '#FAF8F2',
+    pillBg: '#FAF8F2',
     pillText: '#0F172A',
-    stroke: '#FFFFFF',
-    accentFill: 'rgba(255, 255, 255, 0.12)',
+    stroke: '#FAF8F2',
+    accentFill: 'rgba(250, 248, 242, 0.12)',
   },
 };
 

@@ -13,7 +13,7 @@ interface HeaderProps {
 
 export function Header({ activeSection }: HeaderProps) {
   return (
-    <header className="sticky top-0 z-40 border-b border-[#E4E4E7] bg-white/95 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-[#DBD7CA] bg-[#F3F0E6]/90 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-3 sm:gap-4 sm:px-6 lg:px-8">
         <a
           href="#top"
@@ -38,8 +38,8 @@ export function Header({ activeSection }: HeaderProps) {
                 aria-current={isActive ? 'location' : undefined}
                 className={`inline-flex min-h-[40px] items-center rounded-full px-2.5 py-1.5 text-xs font-medium transition-colors sm:px-3.5 sm:text-sm ${
                   isActive
-                    ? 'bg-[#0F172A] text-white'
-                    : 'text-[#475569] hover:bg-[#F4F4F5] hover:text-[#0F172A]'
+                    ? 'bg-[#0F172A] text-[#FAF8F2]'
+                    : 'text-[#475569] hover:bg-[#FAF8F2] hover:text-[#0F172A]'
                 }`}
               >
                 {item.label}
@@ -51,7 +51,7 @@ export function Header({ activeSection }: HeaderProps) {
             href={PROFILE.links.resumePdf}
             target="_blank"
             rel="noopener noreferrer"
-            className="ml-0.5 inline-flex min-h-[40px] items-center gap-1 rounded-full border border-[#E4E4E7] bg-[#F4F4F5] px-2.5 py-1.5 text-xs font-medium text-[#0F172A] transition-colors hover:border-[#0F172A] hover:bg-white sm:ml-1 sm:px-3.5 sm:text-sm"
+            className="ml-0.5 inline-flex min-h-[40px] items-center gap-1 rounded-full border border-[#DBD7CA] bg-[#FAF8F2] px-2.5 py-1.5 text-xs font-medium text-[#0F172A] transition-colors hover:border-[#0F172A] sm:ml-1 sm:px-3.5 sm:text-sm"
           >
             <span>Resume</span>
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />

@@ -3,6 +3,7 @@ import { AboutSection } from './components/AboutSection';
 import { ExperienceSection } from './components/ExperienceSection';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
+import { MousePenguin } from './components/MousePenguin';
 import { ProjectModal } from './components/ProjectModal';
 import { WorkSection } from './components/WorkSection';
 import { PROFILE, type ProjectItem } from './data/portfolioData';
@@ -34,21 +35,22 @@ export function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-white text-[#0F172A]">
+    <div className="editorial-canvas min-h-screen text-[#0F172A]">
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
 
+      <MousePenguin />
       <Header activeSection={activeSection} />
 
-      <main id="main-content">
+      <main id="main-content" className="relative z-10">
         <Hero />
         <WorkSection onSelectProject={setSelectedProject} />
         <ExperienceSection />
         <AboutSection />
       </main>
 
-      <footer className="border-t border-[#E4E4E7] bg-white">
+      <footer className="relative z-10 border-t border-[#DBD7CA] bg-[#FAF8F2]/80 backdrop-blur-xs">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-3 px-4 py-8 sm:flex-row sm:items-center sm:px-6 lg:px-8">
           <p className="font-mono-num text-xs text-[#475569]">
             {PROFILE.name} · {PROFILE.education.location}

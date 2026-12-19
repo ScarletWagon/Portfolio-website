@@ -6,9 +6,9 @@ export function ExperienceSection() {
     <section
       id="experience"
       aria-labelledby="experience-heading"
-      className="section-anchor mx-auto max-w-6xl border-t border-[#E4E4E7] px-4 py-14 sm:px-6 lg:px-8"
+      className="section-anchor mx-auto max-w-6xl border-t border-[#DBD7CA] px-4 py-14 sm:px-6 lg:px-8"
     >
-      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div data-penguin-avoid="exp-heading" className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="font-mono-meta text-[11px] font-medium text-[#475569]">
             02 / EXPERIENCE &amp; RESEARCH
@@ -25,7 +25,7 @@ export function ExperienceSection() {
           href={PROFILE.links.resumePdf}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-[40px] w-fit items-center gap-1.5 rounded-full border border-[#E4E4E7] bg-white px-4 py-1.5 text-xs font-semibold text-[#0F172A] transition-colors hover:border-[#0F172A] hover:bg-[#F4F4F5]"
+          className="inline-flex min-h-[40px] w-fit items-center gap-1.5 rounded-full border border-[#DBD7CA] bg-[#FAF8F2] px-4 py-1.5 text-xs font-semibold text-[#0F172A] transition-colors hover:border-[#0F172A] hover:bg-[#EFECE2]"
         >
           <span>Full Resume (PDF)</span>
           <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -33,7 +33,10 @@ export function ExperienceSection() {
       </div>
 
       {/* 4-Row Chronological Ledger */}
-      <div className="divide-y divide-[#E4E4E7] overflow-hidden rounded-2xl border border-[#E4E4E7] bg-white">
+      <div
+        data-penguin-target="card"
+        className="divide-y divide-[#DBD7CA] overflow-hidden rounded-2xl border border-[#DBD7CA] bg-[#FAF8F2]"
+      >
         {EXPERIENCE_LEDGER.map((entry) => (
           <article
             key={entry.id}
@@ -67,7 +70,7 @@ export function ExperienceSection() {
               {entry.tags.map((tag) => (
                 <span
                   key={tag}
-                  className="rounded-full bg-[#F4F4F5] px-2.5 py-1 font-mono-num text-[11px] font-medium text-[#0F172A]"
+                  className="rounded-full border border-[#E2DFD3] bg-[#EFECE2] px-2.5 py-1 font-mono-num text-[11px] font-medium text-[#0F172A]"
                 >
                   {tag}
                 </span>

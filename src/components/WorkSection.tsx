@@ -65,19 +65,27 @@ export function WorkSection({ onSelectProject }: WorkSectionProps) {
                   {project.award && (
                     <div className="flex items-start justify-start">
                       <span
-                        className="inline-flex max-w-full items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold shadow-xs"
+                        className="inline-flex max-w-full items-center gap-2 rounded-full py-1 pl-1 pr-2.5 text-xs font-semibold shadow-xs"
                         style={{
                           backgroundColor: theme.pillBg,
                           color: theme.pillText,
                         }}
                       >
-                        <img
-                          src={project.award.logo}
-                          alt=""
-                          width={18}
-                          height={18}
-                          className="h-4.5 w-4.5 shrink-0 rounded-full object-contain"
-                        />
+                        <span
+                          className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ${
+                            project.award.wideLogo ? 'h-5 px-1.5' : 'h-5 w-5'
+                          }`}
+                        >
+                          <img
+                            src={project.award.logo}
+                            alt=""
+                            className={
+                              project.award.wideLogo
+                                ? 'h-3.5 w-auto object-contain'
+                                : 'h-full w-full object-cover'
+                            }
+                          />
+                        </span>
                         <span className="truncate">{project.award.label}</span>
                       </span>
                     </div>

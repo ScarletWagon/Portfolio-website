@@ -17,6 +17,7 @@ export interface ProjectAward {
   event: string;
   logo: string;
   coverLogo?: boolean;
+  wideLogo?: boolean;
 }
 
 export interface ProjectItem {
@@ -372,6 +373,7 @@ export const PROJECTS: ProjectItem[] = [
       label: 'Presidio Future Built Award',
       event: 'Presidio',
       logo: './content/images/badges/presidio.svg',
+      wideLogo: true,
     },
     heroImage: './content/images/project 14/logo.png',
     heroFit: 'contain',
@@ -418,6 +420,7 @@ export const PROJECTS: ProjectItem[] = [
       label: 'NDIA DoD Hackathon',
       event: 'NDIA',
       logo: './content/images/badges/ndia.svg',
+      wideLogo: true,
     },
     heroImage: './content/images/project 15/logo.png',
     heroFit: 'contain',
@@ -460,6 +463,7 @@ export const PROJECTS: ProjectItem[] = [
       label: 'Presidio Enterprise Build',
       event: 'Presidio',
       logo: './content/images/badges/presidio.svg',
+      wideLogo: true,
     },
     heroImage: './content/images/project 13/logo.png',
     heroFit: 'contain',

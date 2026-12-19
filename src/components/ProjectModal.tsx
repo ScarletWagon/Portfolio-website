@@ -126,14 +126,22 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
               <div className="flex flex-col justify-between gap-4 md:col-span-6">
                 <div>
                   {project.award && (
-                    <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#E4E4E7] bg-[#F4F4F5] px-3 py-1.5 text-xs font-semibold text-[#0F172A]">
-                      <img
-                        src={project.award.logo}
-                        alt=""
-                        width={16}
-                        height={16}
-                        className="h-4 w-4 rounded-full object-contain"
-                      />
+                    <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#DBD7CA] bg-[#EFECE2] py-1 pl-1 pr-2.5 text-xs font-semibold text-[#0F172A]">
+                      <span
+                        className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ${
+                          project.award.wideLogo ? 'h-5 px-1.5' : 'h-5 w-5'
+                        }`}
+                      >
+                        <img
+                          src={project.award.logo}
+                          alt=""
+                          className={
+                            project.award.wideLogo
+                              ? 'h-3.5 w-auto object-contain'
+                              : 'h-full w-full object-cover'
+                          }
+                        />
+                      </span>
                       <span>
                         {project.award.label} · {project.award.event}
                       </span>

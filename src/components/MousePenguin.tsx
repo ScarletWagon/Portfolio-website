@@ -9,6 +9,11 @@ interface HoleState {
   open: boolean;
 }
 
+interface PawAnchor {
+  mode: 'peek-left' | 'peek-right' | 'peek-top';
+  edgeCoord: number;
+}
+
 function rectsIntersect(
   ax: number,
   ay: number,
@@ -32,17 +37,21 @@ export function MousePenguin() {
   const [leftFootY, setLeftFootY] = useState(0);
   const [rightFootY, setRightFootY] = useState(0);
   const [flipperAngle, setFlipperAngle] = useState(0);
+  const [lookY, setLookY] = useState(0);
   const [penguinOffsetY, setPenguinOffsetY] = useState(0);
   const [phase, setPhase] = useState<PenguinPhase>('idle');
   const [hole, setHole] = useState<HoleState | null>(null);
   const [isBlinking, setIsBlinking] = useState(false);
   const [initialized, setInitialized] = useState(false);
+  const [enabled, setEnabled] = useState(false);
+  const [pawAnchor, setPawAnchor] = useState<PawAnchor | null>(null);
 
   const stateRef = useRef({
     x: 0,
     y: 0,
     vx: 0,
     vy: 0,
+    lookY: 0,
     targetX: 0,
     targetY: 0,
     mouseX: 0,
@@ -61,11 +70,40 @@ export function MousePenguin() {
     facing: 1 as 1 | -1,
     peekTilt: 0,
     pendingPeekTilt: 0,
+    currentTilt: 0,
+    pawEdgeCoord: 0,
+    pendingPawEdgeCoord: 0,
   });
 
   useEffect(() => {
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
+    const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const touchPhoneQuery = window.matchMedia('(hover: none) and (pointer: coarse)');
+    const narrowQuery = window.matchMedia('(max-width: 767px)');
+
+    const syncEnabled = () => {
+      const disabled =
+        reducedQuery.matches || touchPhoneQuery.matches || narrowQuery.matches;
+      setEnabled(!disabled);
+      if (disabled) {
+        setInitialized(false);
+        setHole(null);
+      }
+    };
+
+    syncEnabled();
+    reducedQuery.addEventListener('change', syncEnabled);
+    touchPhoneQuery.addEventListener('change', syncEnabled);
+    narrowQuery.addEventListener('change', syncEnabled);
+
+    return () => {
+      reducedQuery.removeEventListener('change', syncEnabled);
+      touchPhoneQuery.removeEventListener('change', syncEnabled);
+      narrowQuery.removeEventListener('change', syncEnabled);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!enabled) return;
 
     const getRestSpot = (preferLeft: boolean) => {
       const vw = window.innerWidth;
@@ -80,15 +118,18 @@ export function MousePenguin() {
     const s = stateRef.current;
     s.x = initial.x;
     s.y = initial.y;
+    s.vx = 0;
+    s.vy = 0;
+    s.lookY = 0;
+    s.phase = 'idle';
     s.targetX = initial.x;
     s.targetY = initial.y;
     s.mouseX = initial.x;
     s.mouseY = initial.y;
 
     setRenderPos({ x: initial.x, y: initial.y });
+    setPhase('idle');
     setInitialized(true);
-
-    if (reducedMotion || coarsePointer) return;
 
     const computeTargetForPointer = (clientX: number, clientY: number) => {
       s.mouseX = clientX;
@@ -130,18 +171,22 @@ export function MousePenguin() {
           const onLeft = clientX < r.left + r.width / 2;
           if ((onLeft && canPeekLeft) || (!canPeekRight && canPeekLeft)) {
             s.pendingReaction = 'peek-left';
-            s.pendingPeekTilt = -18;
+            // Feet tucked behind left capsule edge, body rotates 90 deg horizontally out to the left
+            s.pendingPeekTilt = -90;
+            s.pendingPawEdgeCoord = r.left;
             return {
-              x: r.left + 4,
-              y: Math.min(Math.max(r.top + 48, clientY + 12), r.bottom - 18),
+              x: r.left + 20,
+              y: Math.min(Math.max(r.top + 34, clientY), r.bottom - 34),
             };
           }
           if (canPeekRight) {
             s.pendingReaction = 'peek-right';
-            s.pendingPeekTilt = 18;
+            // Feet tucked behind right capsule edge, body rotates 90 deg horizontally out to the right
+            s.pendingPeekTilt = 90;
+            s.pendingPawEdgeCoord = r.right;
             return {
-              x: r.right - 4,
-              y: Math.min(Math.max(r.top + 48, clientY + 12), r.bottom - 18),
+              x: r.right - 20,
+              y: Math.min(Math.max(r.top + 34, clientY), r.bottom - 34),
             };
           }
         }
@@ -150,6 +195,7 @@ export function MousePenguin() {
         const clampedX = Math.min(Math.max(r.left + 50, clientX), r.right - 50);
         const cardCenterX = r.left + r.width / 2;
         s.pendingPeekTilt = clientX < cardCenterX ? -10 : 10;
+        s.pendingPawEdgeCoord = r.top;
         return {
           x: clampedX,
           y: r.top + 15,
@@ -243,6 +289,7 @@ export function MousePenguin() {
         s.targetY = queuedTarget.y;
         s.reaction = s.pendingReaction;
         s.peekTilt = s.pendingPeekTilt;
+        s.pawEdgeCoord = s.pendingPawEdgeCoord;
       }
 
       const dx = s.targetX - s.x;
@@ -264,6 +311,7 @@ export function MousePenguin() {
           setLeftFootY(0);
           setRightFootY(0);
           setFlipperAngle(0);
+          setPawAnchor(null);
           setHole({ x: s.x, y: s.y + 8, open: true });
         } else {
           // Smoothly damped acceleration & deceleration
@@ -288,7 +336,7 @@ export function MousePenguin() {
               s.phase = 'walking';
               setPhase('walking');
             }
-            if (Math.abs(s.vx) > 12) {
+            if (Math.abs(s.vx) > 4) {
               const nextFacing = s.vx >= 0 ? 1 : -1;
               if (nextFacing !== s.facing) {
                 s.facing = nextFacing;
@@ -301,7 +349,17 @@ export function MousePenguin() {
               s.phase = 'idle';
               setPhase('idle');
             }
-            if (Math.abs(s.mouseX - s.x) > 18) {
+            if (s.reaction === 'peek-left') {
+              if (s.facing !== 1) {
+                s.facing = 1;
+                setFacing(1);
+              }
+            } else if (s.reaction === 'peek-right') {
+              if (s.facing !== -1) {
+                s.facing = -1;
+                setFacing(-1);
+              }
+            } else if (Math.abs(s.mouseX - s.x) > 10) {
               const nextFacing = s.mouseX >= s.x ? 1 : -1;
               if (nextFacing !== s.facing) {
                 s.facing = nextFacing;
@@ -310,17 +368,25 @@ export function MousePenguin() {
             }
           }
 
+          const targetLookY = isMoving
+            ? Math.max(-2.4, Math.min(2.4, s.vy * 0.03))
+            : Math.max(-2.4, Math.min(2.4, (s.mouseY - s.y) * 0.025));
+          s.lookY += (targetLookY - s.lookY) * (1 - Math.exp(-10 * dt));
+          setLookY(s.lookY);
+
           if (s.walkBlend > 0.03) {
             // Natural penguin waddle: gentle side sway + alternating webbed feet + soft stride
             s.walkCycle += dt * (4.2 + speed * 0.075);
             const sway = Math.sin(s.walkCycle);
             const stride = (Math.cos(s.walkCycle * 2) - 1) * 1.1; // Smooth -2.2..0
 
-            setTilt(sway * 5.2 * s.walkBlend);
+            s.currentTilt = sway * 5.2 * s.walkBlend;
+            setTilt(s.currentTilt);
             setHopY(stride * s.walkBlend);
             setLeftFootY(-Math.max(0, sway) * 4.2 * s.walkBlend);
             setRightFootY(-Math.max(0, -sway) * 4.2 * s.walkBlend);
             setFlipperAngle(sway * 7 * s.walkBlend);
+            setPawAnchor(null);
           } else {
             s.idleCycle += dt * 2.8;
             setLeftFootY(0);
@@ -329,17 +395,34 @@ export function MousePenguin() {
 
             if (s.reaction === 'excited') {
               setHopY((Math.cos(s.idleCycle * 3.2) - 1) * 2.2);
-              setTilt(Math.sin(s.idleCycle * 3.2) * 4.5);
+              s.currentTilt = Math.sin(s.idleCycle * 3.2) * 4.5;
+              setTilt(s.currentTilt);
+              setPawAnchor(null);
             } else if (s.reaction !== 'rest') {
-              const dynamicTilt =
+              const targetTilt =
                 s.reaction === 'peek-top'
                   ? Math.max(-14, Math.min(14, (s.mouseX - s.x) * 0.14))
                   : s.peekTilt;
+              s.currentTilt += (targetTilt - s.currentTilt) * (1 - Math.exp(-10 * dt));
               setHopY(0);
-              setTilt(dynamicTilt + Math.sin(s.idleCycle * 0.8) * 1.8);
+              setTilt(s.currentTilt + Math.sin(s.idleCycle * 0.8) * 1.8);
+              if (
+                (s.reaction === 'peek-left' || s.reaction === 'peek-right') &&
+                dist < 28 &&
+                Math.abs(s.currentTilt - targetTilt) < 28
+              ) {
+                setPawAnchor({
+                  mode: s.reaction,
+                  edgeCoord: s.pawEdgeCoord,
+                });
+              } else {
+                setPawAnchor(null);
+              }
             } else {
+              s.currentTilt += (0 - s.currentTilt) * (1 - Math.exp(-10 * dt));
               setHopY(0);
-              setTilt(Math.sin(s.idleCycle * 0.5) * 1.6);
+              setTilt(s.currentTilt + Math.sin(s.idleCycle * 0.5) * 1.6);
+              setPawAnchor(null);
             }
           }
         }
@@ -403,18 +486,19 @@ export function MousePenguin() {
       cancelAnimationFrame(rafId);
       window.clearInterval(blinkInterval);
     };
-  }, []);
+  }, [enabled]);
 
-  if (!initialized) return null;
+  if (!enabled || !initialized) return null;
 
   const isClippedByHole =
     phase === 'diving' || phase === 'underpage' || phase === 'emerging';
 
   return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[5] overflow-hidden"
-    >
+    <>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-[5] overflow-hidden"
+      >
       {/* Paper Hole-Punch Portal */}
       {hole && (
         <div
@@ -466,50 +550,54 @@ export function MousePenguin() {
                 />
               </g>
 
-              {/* Flippers with gentle stride balance */}
-              <g
-                style={{
-                  transform: `rotate(${flipperAngle.toFixed(1)}deg)`,
-                  transformOrigin: '14px 36px',
-                }}
-              >
-                <path
-                  d="M14.5 34C9 37 5.5 44 6.5 48.5C7.2 51.2 10.2 50.8 13.5 46.5"
-                  fill="#0F172A"
-                  stroke="#0F172A"
-                  strokeWidth="2.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M9.5 41.5C8.5 44 8.5 47 10.2 47.8"
-                  stroke="#FAF8F2"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                />
-              </g>
+              {/* Hide hanging flippers when gripping a card edge so only the front paws show */}
+              {!pawAnchor && (
+                <>
+                  <g
+                    style={{
+                      transform: `rotate(${flipperAngle.toFixed(1)}deg)`,
+                      transformOrigin: '14px 36px',
+                    }}
+                  >
+                    <path
+                      d="M14.5 34C9 37 5.5 44 6.5 48.5C7.2 51.2 10.2 50.8 13.5 46.5"
+                      fill="#0F172A"
+                      stroke="#0F172A"
+                      strokeWidth="2.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M9.5 41.5C8.5 44 8.5 47 10.2 47.8"
+                      stroke="#FAF8F2"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                    />
+                  </g>
 
-              <g
-                style={{
-                  transform: `rotate(${(-flipperAngle).toFixed(1)}deg)`,
-                  transformOrigin: '50px 36px',
-                }}
-              >
-                <path
-                  d="M49.5 34C55 37 58.5 44 57.5 48.5C56.8 51.2 53.8 50.8 50.5 46.5"
-                  fill="#0F172A"
-                  stroke="#0F172A"
-                  strokeWidth="2.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M54.5 41.5C55.5 44 55.5 47 53.8 47.8"
-                  stroke="#FAF8F2"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                />
-              </g>
+                  <g
+                    style={{
+                      transform: `rotate(${(-flipperAngle).toFixed(1)}deg)`,
+                      transformOrigin: '50px 36px',
+                    }}
+                  >
+                    <path
+                      d="M49.5 34C55 37 58.5 44 57.5 48.5C56.8 51.2 53.8 50.8 50.5 46.5"
+                      fill="#0F172A"
+                      stroke="#0F172A"
+                      strokeWidth="2.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M54.5 41.5C55.5 44 55.5 47 53.8 47.8"
+                      stroke="#FAF8F2"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                    />
+                  </g>
+                </>
+              )}
 
               {/* Boxy chibi head tuft + rounded-square body */}
               <path
@@ -520,54 +608,88 @@ export function MousePenguin() {
                 strokeLinejoin="round"
               />
 
-              {/* White face widow's peak + chubby belly */}
+              {/* White face widow's peak + chubby belly (turned 3/4 toward facing direction) */}
               <path
-                d="M32 22.5C29.5 16.5 21 15.5 17.5 21.8C15 26.2 16.2 33 21.5 35.8C17.2 39.8 16.2 46.5 18.5 51.2C21.2 55.2 26.2 56.6 32 56.6C37.8 56.6 42.8 55.2 45.5 51.2C47.8 46.5 46.8 39.8 42.5 35.8C47.8 33 49 26.2 46.5 21.8C43 15.5 34.5 16.5 32 22.5Z"
+                d="M36.5 22C34 16 25 15.5 21.5 21.8C19 26.2 20.5 32.8 25.5 35.8C20.5 39.8 19 46.5 21.2 51.2C23.8 55.2 28.2 56.6 34 56.6C39.8 56.6 44.5 55.2 46.8 51.2C49 46.5 48.2 39.8 44.5 35.8C49.2 33 50.2 26.2 48.2 21.8C45.5 15.8 38.8 16.5 36.5 22Z"
                 fill="#FAF8F2"
               />
 
-              {/* Big kawaii eyes with twin highlights */}
-              {isBlinking ? (
-                <>
-                  <path
-                    d="M21 27.5Q24 25.5 27 27.5"
-                    stroke="#0F172A"
-                    strokeWidth="2.4"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M37 27.5Q40 25.5 43 27.5"
-                    stroke="#0F172A"
-                    strokeWidth="2.4"
-                    strokeLinecap="round"
-                  />
-                </>
-              ) : (
-                <>
-                  <circle cx="24" cy="27.2" r="4.1" fill="#0F172A" />
-                  <circle cx="22.8" cy="25.7" r="1.45" fill="#FAF8F2" />
-                  <circle cx="25.3" cy="28.6" r="0.7" fill="#FAF8F2" />
+              {/* Big kawaii 3/4 eyes + beak that look up and down toward cursor/direction */}
+              <g style={{ transform: `translateY(${lookY.toFixed(2)}px)` }}>
+                {isBlinking ? (
+                  <>
+                    <path
+                      d="M27.5 27.5Q30.5 25.5 33.5 27.5"
+                      stroke="#0F172A"
+                      strokeWidth="2.4"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d="M41.5 27.5Q44 25.5 46.5 27.5"
+                      stroke="#0F172A"
+                      strokeWidth="2.4"
+                      strokeLinecap="round"
+                    />
+                  </>
+                ) : (
+                  <>
+                    <circle cx="30.5" cy="27.2" r="4" fill="#0F172A" />
+                    <circle cx="29.4" cy="25.7" r="1.4" fill="#FAF8F2" />
+                    <circle cx="31.7" cy="28.6" r="0.7" fill="#FAF8F2" />
 
-                  <circle cx="40" cy="27.2" r="4.1" fill="#0F172A" />
-                  <circle cx="38.8" cy="25.7" r="1.45" fill="#FAF8F2" />
-                  <circle cx="41.3" cy="28.6" r="0.7" fill="#FAF8F2" />
-                </>
-              )}
+                    <ellipse cx="44" cy="27.2" rx="3.4" ry="4" fill="#0F172A" />
+                    <circle cx="43.1" cy="25.7" r="1.25" fill="#FAF8F2" />
+                    <circle cx="44.9" cy="28.6" r="0.65" fill="#FAF8F2" />
+                  </>
+                )}
 
-              {/* Small rounded chibi beak */}
-              <ellipse
-                cx="32"
-                cy="31.8"
-                rx="3.4"
-                ry="2.3"
-                fill="#FAF8F2"
-                stroke="#0F172A"
-                strokeWidth="2.2"
-              />
+                {/* Directional chibi beak pointing in walk direction */}
+                <path
+                  d="M36.5 30.2C39.2 29.8 42.2 30.6 43 32C42.2 33.4 39.2 34.1 36.5 33.4C35.8 32.4 35.8 31.2 36.5 30.2Z"
+                  fill="#FAF8F2"
+                  stroke="#0F172A"
+                  strokeWidth="2.2"
+                  strokeLinejoin="round"
+                />
+              </g>
             </svg>
           </div>
         </div>
       )}
     </div>
+
+      {/* Solid ink paws resting over wide capsule edges (z-[15] above z-10 cards) */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none fixed inset-0 z-[15] overflow-hidden transition-opacity duration-150 ${
+          pawAnchor && phase === 'idle' ? 'opacity-100' : 'opacity-0'
+        }`}
+      >
+        {pawAnchor && (
+          <>
+            <div
+              style={{
+                transform: `translate3d(${
+                  pawAnchor.mode === 'peek-left'
+                    ? pawAnchor.edgeCoord - 4
+                    : pawAnchor.edgeCoord - 10
+                }px, ${renderPos.y - 3}px, 0)`,
+              }}
+              className="absolute left-0 top-0 h-[9px] w-[14px] rounded-full bg-[#0F172A]"
+            />
+            <div
+              style={{
+                transform: `translate3d(${
+                  pawAnchor.mode === 'peek-left'
+                    ? pawAnchor.edgeCoord - 4
+                    : pawAnchor.edgeCoord - 10
+                }px, ${renderPos.y + 16}px, 0)`,
+              }}
+              className="absolute left-0 top-0 h-[9px] w-[14px] rounded-full bg-[#0F172A]"
+            />
+          </>
+        )}
+      </div>
+    </>
   );
 }

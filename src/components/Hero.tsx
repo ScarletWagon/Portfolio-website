@@ -23,14 +23,16 @@ export function Hero() {
 
       {/* Hero split: Name, subtitle, and status chips left; large circular portrait right */}
       <div className="flex flex-col-reverse items-start justify-between gap-8 md:flex-row md:items-center md:gap-12">
-        <div data-penguin-avoid="hero-text" className="max-w-3xl flex-1">
-          <h1 className="text-[clamp(2.35rem,5.2vw,3.9rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-[#0F172A]">
-            {PROFILE.name}
-          </h1>
+        <div className="max-w-3xl flex-1">
+          <div data-penguin-avoid="hero-text">
+            <h1 className="text-[clamp(2.35rem,5.2vw,3.9rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-[#0F172A]">
+              {PROFILE.name}
+            </h1>
 
-          <p className="mt-3 text-[clamp(1.25rem,2.6vw,1.95rem)] font-medium leading-[1.25] tracking-[-0.03em] text-[#475569]">
-            {PROFILE.headlineRole}
-          </p>
+            <p className="mt-3 text-[clamp(1.25rem,2.6vw,1.95rem)] font-medium leading-[1.25] tracking-[-0.03em] text-[#475569]">
+              {PROFILE.headlineRole}
+            </p>
+          </div>
 
           {/* 3 factual status chips */}
           <ul
@@ -39,10 +41,13 @@ export function Hero() {
           >
             {PROFILE.statusChips.map((chip, index) => {
               const dotColors = ['bg-[#2563EB]', 'bg-[#FF4D2D]', 'bg-[#0F172A]'];
+              const isWinnerChip = chip.toLowerCase().includes('winner');
               return (
                 <li
                   key={chip}
-                  className="inline-flex items-center gap-2 rounded-full border border-[#DBD7CA] bg-[#FAF8F2] px-3.5 py-1.5 font-mono-num text-xs font-medium text-[#0F172A]"
+                  data-penguin-target="chip"
+                  data-penguin-winner={isWinnerChip ? 'true' : undefined}
+                  className="inline-flex cursor-default items-center gap-2 rounded-full border border-[#DBD7CA] bg-[#FAF8F2] px-3.5 py-1.5 font-mono-num text-xs font-medium text-[#0F172A] transition-colors hover:border-[#0F172A]"
                 >
                   <span
                     className={`h-2 w-2 rounded-full ${dotColors[index % dotColors.length]}`}

@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 
 type PenguinPhase = 'idle' | 'walking' | 'diving' | 'underpage' | 'emerging';
-type ReactionMode = 'rest' | 'peek-top' | 'peek-left' | 'peek-right' | 'peek-portrait' | 'excited';
+type ReactionMode =
+  | 'rest'
+  | 'peek-top'
+  | 'peek-left'
+  | 'peek-right'
+  | 'peek-portrait'
+  | 'excited'
+  | 'celebrate';
 
 interface HoleState {
   x: number;
@@ -45,6 +52,7 @@ export function MousePenguin() {
   const [initialized, setInitialized] = useState(false);
   const [enabled, setEnabled] = useState(false);
   const [pawAnchor, setPawAnchor] = useState<PawAnchor | null>(null);
+  const [celebrating, setCelebrating] = useState(false);
 
   const stateRef = useRef({
     x: 0,
@@ -73,6 +81,8 @@ export function MousePenguin() {
     currentTilt: 0,
     pawEdgeCoord: 0,
     pendingPawEdgeCoord: 0,
+    isWinner: false,
+    pendingWinner: false,
   });
 
   useEffect(() => {
@@ -151,16 +161,33 @@ export function MousePenguin() {
         s.hoveredEl = portrait;
         s.pendingReaction = 'peek-portrait';
         s.pendingPeekTilt = 18;
+        s.pendingWinner = false;
         return {
           x: Math.min(window.innerWidth - 34, r.right - 12),
           y: Math.max(96, r.top + r.height * 0.42),
         };
       }
 
+      const chip = el?.closest('[data-penguin-target="chip"]');
+      if (chip) {
+        const r = chip.getBoundingClientRect();
+        const isWinnerChip = chip.getAttribute('data-penguin-winner') === 'true';
+        s.hoveredEl = chip;
+        s.pendingReaction = isWinnerChip ? 'celebrate' : 'excited';
+        s.pendingPeekTilt = 0;
+        s.pendingWinner = isWinnerChip;
+        return {
+          x: Math.min(Math.max(40, r.left + r.width / 2), window.innerWidth - 44),
+          y: r.bottom + 46,
+        };
+      }
+
       const card = el?.closest('[data-penguin-target="card"]');
       if (card) {
         const r = card.getBoundingClientRect();
+        const isWinnerCard = card.getAttribute('data-penguin-winner') === 'true';
         s.hoveredEl = card;
+        s.pendingWinner = isWinnerCard;
 
         const isWideCard = r.width > 560;
         const canPeekTop = r.top >= 104;
@@ -208,6 +235,7 @@ export function MousePenguin() {
         s.hoveredEl = button;
         s.pendingReaction = 'excited';
         s.pendingPeekTilt = -10;
+        s.pendingWinner = false;
         const canSitRight = window.innerWidth - r.right > 44;
         return {
           x: canSitRight ? r.right + 16 : Math.max(36, r.left - 18),
@@ -219,6 +247,7 @@ export function MousePenguin() {
       s.hoveredEl = null;
       s.pendingReaction = 'rest';
       s.pendingPeekTilt = 0;
+      s.pendingWinner = false;
 
       const offsetX = clientX > window.innerWidth / 2 ? -54 : 54;
       let tx = Math.min(Math.max(36, clientX + offsetX), window.innerWidth - 44);
@@ -290,6 +319,7 @@ export function MousePenguin() {
         s.reaction = s.pendingReaction;
         s.peekTilt = s.pendingPeekTilt;
         s.pawEdgeCoord = s.pendingPawEdgeCoord;
+        s.isWinner = s.pendingWinner;
       }
 
       const dx = s.targetX - s.x;
@@ -312,6 +342,7 @@ export function MousePenguin() {
           setRightFootY(0);
           setFlipperAngle(0);
           setPawAnchor(null);
+          setCelebrating(false);
           setHole({ x: s.x, y: s.y + 8, open: true });
         } else {
           // Smoothly damped acceleration & deceleration
@@ -387,25 +418,40 @@ export function MousePenguin() {
             setRightFootY(-Math.max(0, -sway) * 4.2 * s.walkBlend);
             setFlipperAngle(sway * 7 * s.walkBlend);
             setPawAnchor(null);
+            setCelebrating(false);
           } else {
             s.idleCycle += dt * 2.8;
             setLeftFootY(0);
             setRightFootY(0);
             setFlipperAngle(0);
 
-            if (s.reaction === 'excited') {
+            if (s.reaction === 'celebrate') {
+              setHopY((Math.cos(s.idleCycle * 3.4) - 1) * 3.4);
+              s.currentTilt = Math.sin(s.idleCycle * 3.4) * 5.5;
+              setTilt(s.currentTilt);
+              setPawAnchor(null);
+              setCelebrating(true);
+            } else if (s.reaction === 'excited') {
               setHopY((Math.cos(s.idleCycle * 3.2) - 1) * 2.2);
               s.currentTilt = Math.sin(s.idleCycle * 3.2) * 4.5;
               setTilt(s.currentTilt);
               setPawAnchor(null);
+              setCelebrating(false);
             } else if (s.reaction !== 'rest') {
               const targetTilt =
                 s.reaction === 'peek-top'
                   ? Math.max(-14, Math.min(14, (s.mouseX - s.x) * 0.14))
                   : s.peekTilt;
               s.currentTilt += (targetTilt - s.currentTilt) * (1 - Math.exp(-10 * dt));
-              setHopY(0);
-              setTilt(s.currentTilt + Math.sin(s.idleCycle * 0.8) * 1.8);
+              if (s.isWinner && s.reaction === 'peek-top') {
+                setHopY((Math.cos(s.idleCycle * 3.2) - 1) * 1.4);
+                setTilt(s.currentTilt + Math.sin(s.idleCycle * 3.2) * 2.8);
+                setCelebrating(dist < 28);
+              } else {
+                setHopY(0);
+                setTilt(s.currentTilt + Math.sin(s.idleCycle * 0.8) * 1.8);
+                setCelebrating(false);
+              }
               if (
                 (s.reaction === 'peek-left' || s.reaction === 'peek-right') &&
                 dist < 28 &&
@@ -423,6 +469,7 @@ export function MousePenguin() {
               setHopY(0);
               setTilt(s.currentTilt + Math.sin(s.idleCycle * 0.5) * 1.6);
               setPawAnchor(null);
+              setCelebrating(false);
             }
           }
         }
@@ -529,7 +576,13 @@ export function MousePenguin() {
             }}
             className="origin-bottom will-change-transform"
           >
-            <svg width="52" height="54" viewBox="0 0 64 66" fill="none">
+            <svg
+              width="52"
+              height="54"
+              viewBox="0 0 64 66"
+              fill="none"
+              className="overflow-visible"
+            >
               {/* Alternating webbed feet */}
               <g style={{ transform: `translateY(${leftFootY.toFixed(1)}px)` }}>
                 <path
@@ -652,6 +705,52 @@ export function MousePenguin() {
                   strokeLinejoin="round"
                 />
               </g>
+
+              {/* Golden celebration trophy + sparkles on winner cards & winner capsules */}
+              {celebrating && (
+                <g>
+                  <path
+                    d="M50 16H64V22C64 26.5 60.8 29.5 57 29.5C53.2 29.5 50 26.5 50 22V16Z"
+                    fill="#FDE68A"
+                    stroke="#0F172A"
+                    strokeWidth="2.2"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M50 17.5C47 17.5 46.2 22.5 49.5 23.5M64 17.5C67 17.5 67.8 22.5 64.5 23.5"
+                    stroke="#0F172A"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
+                  <line
+                    x1="57"
+                    y1="29.5"
+                    x2="57"
+                    y2="34.5"
+                    stroke="#0F172A"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                  />
+                  <rect
+                    x="51.5"
+                    y="34.5"
+                    width="11"
+                    height="4"
+                    rx="1.5"
+                    fill="#F59E0B"
+                    stroke="#0F172A"
+                    strokeWidth="2"
+                  />
+                  <path
+                    d="M57 5L58.4 8.6L62 10L58.4 11.4L57 15L55.6 11.4L52 10L55.6 8.6L57 5Z"
+                    fill="#FF4D2D"
+                  />
+                  <path
+                    d="M44 2L45 4.6L47.6 5.6L45 6.6L44 9.2L43 6.6L40.4 5.6L43 4.6L44 2Z"
+                    fill="#2563EB"
+                  />
+                </g>
+              )}
             </svg>
           </div>
         </div>

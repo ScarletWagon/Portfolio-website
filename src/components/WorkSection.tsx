@@ -53,6 +53,7 @@ export function WorkSection({ onSelectProject }: WorkSectionProps) {
               <button
                 type="button"
                 data-penguin-target="card"
+                data-penguin-winner={project.award?.isWinner ? 'true' : undefined}
                 onClick={() => onSelectProject(project)}
                 aria-label={`Inspect ${project.title} case study`}
                 className="outkast-card group flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-2xl text-left"

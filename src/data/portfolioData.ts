@@ -18,6 +18,7 @@ export interface ProjectAward {
   logo: string;
   coverLogo?: boolean;
   wideLogo?: boolean;
+  isWinner?: boolean;
 }
 
 export interface ProjectItem {
@@ -278,6 +279,7 @@ export const PROJECTS: ProjectItem[] = [
       event: 'HopHacks Fall 2026',
       logo: './content/images/badges/hophacks.png',
       coverLogo: true,
+      isWinner: true,
     },
     heroImage: './content/images/project 16/cover.jpg',
     heroFit: 'cover',
@@ -326,6 +328,7 @@ export const PROJECTS: ProjectItem[] = [
       label: '2nd Place · Healthcare Track',
       event: 'PatriotHacks 2026',
       logo: './content/images/badges/patriothacks.png',
+      isWinner: true,
     },
     heroImage: './content/images/project 12/logo.png',
     heroFit: 'contain',
@@ -374,6 +377,7 @@ export const PROJECTS: ProjectItem[] = [
       event: 'Presidio',
       logo: './content/images/badges/presidio.svg',
       wideLogo: true,
+      isWinner: true,
     },
     heroImage: './content/images/project 14/logo.png',
     heroFit: 'contain',
